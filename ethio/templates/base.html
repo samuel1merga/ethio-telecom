@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>{% block title %}Ethio Telecom{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+ <nav>
+    <img src="{% static 'logo.png' %}" alt="logo" width="200" height="50">
+
+    <div style="display: flex; gap: 15px; align-items: center;">
+        {% if user.is_authenticated %}
+
+            {% if user.role == 'salesman' %}
+                <a href="{% url 'register_customer' %}">Register Customer</a>
+                <a href="{% url 'salesman_dashboard' %}">Salesman Dashboard</a> 
+                <a href="{% url 'customers' %}">Customers</a>
+            {% elif user.role == 'technical' %}
+                <a href="{% url 'review_requests' %}">Review Requests</a>
+                <a href="{% url 'add_address_bts' %}">add address</a>
+            {% elif user.role == 'admin' %}
+                <a href="{% url 'custom_admin_dashboard' %}">Admin Dashboard</a>
+                <a href="{% url 'create_salesman' %}">Create Salesman</a>
+                <a href="{% url 'create_technical' %}">Create Technical Team</a>
+                <a href="{% url 'create_bandwidth_plan' %}">Create band width plan</a>
+
+            {% endif %}
+            <span>Welcome, {{ user.username }}</span>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </div>
+</nav>
+
+
+    <div class="container">
+        {% block content %}
+        {% endblock %}
+    </div>
+    <script src="{% static 'js.script.js' %}"></script>
+</body>
+</html>

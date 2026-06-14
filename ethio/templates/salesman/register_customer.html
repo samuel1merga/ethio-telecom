@@ -1,0 +1,183 @@
+
+{% extends "base.html" %}
+
+{% block title %}Register Customer{% endblock %}
+
+{% block content %}
+<div style="margin-left:50px;">
+
+<h1>Register Customer</h1>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<form method="post" id="customerForm">
+    {% csrf_token %}
+
+    <fieldset>
+        <legend>Customer Information</legend>
+
+        <label for="firstName">First Name</label>
+        <input type="text" id="firstName" name="first_name" value="{{ post.first_name|default:'' }}" required>
+
+        <label for="middleName">Middle Name</label>
+        <input type="text" id="middleName" name="middle_name" value="{{ post.middle_name|default:'' }}">
+
+        <label for="lastName">Last Name</label>
+        <input type="text" id="lastName" name="last_name" value="{{ post.last_name|default:'' }}" required>
+
+        <label for="nationalId">National ID</label>
+        <input type="text" id="nationalId" name="national_Id" value="{{ post.national_Id|default:'' }}" required>
+
+        <label for="businessType">Customer Type</label>
+        <select id="businessType" name="customer_type" required>
+            <option value="">-- Select --</option>
+            <option value="residential" {% if post.customer_type == "residential" %}selected{% endif %}>Residential</option>
+            <option value="enterprise" {% if post.customer_type == "enterprise" %}selected{% endif %}>Enterprise</option>
+        </select>
+
+        <label for="serviceType">Service Type</label>
+        <select name="service_type" id="serviceType" required>
+            <option value="">-- Select --</option>
+            <option value="internate"{% if post.service_type == 'internate' %}selected{% endif %}>Internet</option>
+            <option value="data" {% if post.service_type == 'data' %}selected{% endif %}>Data</option>
+        </select>
+
+        <label for="modeOfTransmision">Mode of Transmission</label>
+        <select name="mode_of_transmision" id="">
+            <option value="">-- Select --</option>
+            <option value="microwave" {% if post.mode_of_transmision == 'microwave' %}selected{% endif %}>Microwave</option>
+            <option value="point_to_point" {% if post.mode_of_transmision == 'point_to_point' %}selected{% endif %}>Point-to-Point</option>
+            <option value="fiber" {% if post.mode_of_transmision == 'fiber' %}selected{% endif %}>Fiber</option>
+        </select>
+
+        <div id="resPackageContainer">
+            <label for="resPackage">Customer Level</label>
+            <select id="resPackage" name="customer_level">
+                <option value="">-- Select --</option>
+                <option value="premium" {% if post.customer_level == "premium" %}selected{% endif %}>Premium</option>
+                <option value="golden" {% if post.customer_level == "golden" %}selected{% endif %}>Golden</option>
+                <option value="silver" {% if post.customer_level == "silver" %}selected{% endif %}>Silver</option>
+            </select>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Address Information</legend>
+
+        <label for="region">Region</label>
+        <input type="text" id="region" name="region" value="{{ address_data.region|default:'' }}" required>
+
+        <label for="city">City</label>
+        <input type="text" id="city" name="city" value="{{ address_data.city|default:'' }}" required>
+
+        <label for="zone">Zone</label>
+        <input type="text" id="zone" name="zone" value="{{ address_data.zone|default:'' }}" required>
+
+        <label for="wereda">Wereda</label>
+        <input type="text" id="wereda" name="wereda" value="{{ address_data.wereda|default:'' }}" required>
+
+        <label for="kebele">Kebele</label>
+        <input type="text" id="kebele" name="kebele" value="{{ address_data.kebele|default:'' }}" required>
+
+        <label for="bandwidth_plan">Select Bandwidth Plan</label>
+        <select name="bandwidth_plan" id="bandwidth_plan" required>
+            <option value="">-- Select Plan --</option>
+            {% for plan in plans %}
+                <option value="{{ plan.id }}" 
+                        data-speed="{{ plan.speed }}" 
+                        data-customer-type="{{ plan.customer_type }}">
+                     {{ plan.speed }} Mbps - {{ plan.price }} ETB
+                </option>
+            {% endfor %}
+        </select>
+
+        <p>BTS Code: <strong id="btsDisplay">None</strong></p>
+        <p>BTS Remaining Capacity: <strong id="bandWidth">None</strong></p>
+
+        <button type="submit">Submit</button>
+    </fieldset>
+
+</form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fields = ['region','city','zone','wereda','kebele'].map(id => document.getElementById(id));
+    const btsDisplay = document.getElementById('btsDisplay');
+    const bandWidthDisplay = document.getElementById('bandWidth');
+    const customerTypeSelect = document.getElementById('businessType');
+    const bandwidthSelect = document.getElementById('bandwidth_plan');
+
+    function fetchBts() {
+        const params = {};
+        fields.forEach(f => params[f.name] = f.value.trim());
+        const query = new URLSearchParams(params).toString();
+
+        fetch(`/get-bts-code/?${query}`)
+            .then(res => res.json())
+            .then(data => {
+                const remaining = Number(data.remaining_capacity || 0);
+                btsDisplay.innerText = data.bts_code || "None";
+                bandWidthDisplay.innerText = remaining + " Mbps";
+
+                filterPlans(remaining);
+            })
+            .catch(() => {
+                btsDisplay.innerText = "Error";
+                bandWidthDisplay.innerText = "Error";
+                filterPlans(0);
+            });
+    }
+
+    function filterPlans(remainingCapacity = Infinity) {
+        const selectedType = customerTypeSelect.value;
+
+        Array.from(bandwidthSelect.options).forEach(option => {
+            if(option.value === "") return;
+
+            const planType = option.dataset.customerType;
+            const planSpeed = Number(option.dataset.speed);
+
+            if(planType === selectedType && planSpeed <= remainingCapacity) {
+                option.style.display = "block";
+                option.disabled = false;
+            } else {
+                option.style.display = "none";
+                option.disabled = true;
+            }
+        });
+
+        const selectedOption = bandwidthSelect.selectedOptions[0];
+        if(selectedOption && selectedOption.dataset.customerType !== selectedType) {
+            bandwidthSelect.value = "";
+        }
+    }
+
+    fields.forEach(f => f.addEventListener('input', fetchBts));
+    customerTypeSelect.addEventListener('change', () => filterPlans(Number(bandWidthDisplay.innerText) || Infinity));
+
+    filterPlans(); 
+});
+</script>
+
+<style>
+h1 { text-align: center; color: #046c63; }
+form { display: flex; width: 90%; gap: 20px; }
+fieldset { border: 1px solid #ccc; padding: 15px; border-radius: 6px; width: 50%; }
+legend { font-weight: bold; }
+label { display: block; margin-top: 10px; }
+input, select, button { width: 100%; padding: 10px; margin-top: 5px; box-sizing: border-box; border-radius: 5px; border: 1px solid #ccc; }
+button { margin-top: 15px; background-color: #059274; color: #fff; font-size: 16px; cursor: pointer; border: none; }
+button:hover { background-color: #047a63; }
+.message { padding: 10px; border-radius: 5px; margin-bottom: 15px; }
+.message.error { background-color: #ffe6e6; color: #d32f2f; border: 1px solid #f44336; }
+.message.success { background-color: #e6ffe6; color: #2e7d32; border: 1px solid #4caf50; }
+</style>
+
+{% endblock %}

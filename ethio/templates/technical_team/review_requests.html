@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Review Network Requests{% endblock %}
+
+{% block content %}
+<div class="review-container">
+
+    <h2 class="review-title">Pending Network Requests</h2>
+
+    <table class="review-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Region</th>
+                <th>City</th>
+                <th>Zone</th>
+                <th>Wereda</th>
+                <th>Kebele</th>
+                <th>BTS Code</th>
+                <th>level</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests %}
+            <tr>
+                <td>{{ req.customer.first_name }} {{ req.customer.middle_name }} {{ req.customer.last_name }}</td>
+                <td>{{ req.customer.address.region }}</td>
+                <td>{{ req.customer.address.city }}</td>
+                <td>{{ req.customer.address.zone }}</td>
+                <td>{{ req.customer.address.wereda }}</td>
+                <td>{{ req.customer.address.kebele }}</td>
+                <td>{% if req.customer.bts %}{{ req.customer.bts.bts_code }}{% else %}N/A{% endif %}</td>
+                <td>{{ req.customer.customer_level }}</td>
+                <td>
+                    {% if req.status == 'pending' %}
+                        <a href="{% url 'approve_request' req.id %}">Approve</a> |
+                        <a href="{% url 'decline_request' req.id %}">Decline</a>
+                    {% else %}
+                        {{ req.status|capfirst }}
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8">No pending requests</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+<style>
+.review-container {
+    width: 70%;
+    margin: 40px auto;
+}
+
+.review-title {
+    font-size: 2rem;
+    font-weight: bold;
+    text-align: center;
+    color: rgba(14, 110, 94, 0.7);
+    margin-bottom: 25px;
+}
+
+.review-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #fcfdfc;
+    text-align: center;
+}
+
+.review-table th {
+    background-color: #059274;
+    color: #fff;
+    padding: 12px 0;
+}
+
+.review-table td {
+    border-bottom: 1px solid #9bc8f1;
+    padding: 10px 0;
+}
+
+.review-table tr:hover {
+    background-color: #e6f7f1;
+}
+
+.review-table a {
+    color: #059274;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.review-table a:hover {
+    text-decoration: underline;
+}
+</style>
+{% endblock %}

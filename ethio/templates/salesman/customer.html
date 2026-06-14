@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Customers{% endblock %}
+
+{% block content %}
+<style>
+.table-title {
+    text-align: center;
+    margin: 20px 0;
+    font-size: 1.8em;
+    color: #2c3e50;
+    font-weight: bold;
+}
+
+.table-container {
+    overflow-x: auto;
+    margin: 0 auto;
+    width: 80%;
+}
+
+.styled-table {
+    border-collapse: collapse;
+    margin: 25px 0;
+    font-size: 1em;
+    width: 100%;
+    min-width: 600px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    background-color: white;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.styled-table thead tr {
+    background-color: #1abc9c;
+    color: white;
+    text-align: left;
+    font-weight: bold;
+}
+
+.styled-table th, .styled-table td {
+    padding: 14px 16px;
+}
+
+.styled-table tbody tr {
+    border-bottom: 1px solid #dddddd;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    cursor: pointer;
+}
+
+.styled-table tbody tr:nth-of-type(even) {
+    background-color: #f9f9f9;
+}
+
+.styled-table tbody tr:hover {
+    background-color: #eafaf7;
+    transform: scale(1.01);
+}
+
+.styled-table tbody tr:last-of-type {
+    border-bottom: 2px solid #1abc9c;
+}
+
+.styled-table .no-data {
+    text-align: center;
+    font-style: italic;
+    color: #888;
+}
+
+.highlight {
+    margin-top: 15px;
+    text-align: center;
+    font-weight: bold;
+    color: #1abc9c;
+}
+</style>
+
+<h2 class="table-title">Paid Customer List</h2>
+
+<div class="table-container">
+    <table class="styled-table">
+        <thead>
+            <tr>
+                <th>first name</th>
+                <th>midle name</th>
+                <th>last name</th>
+                <th>ID</th>
+                <th>Location</th>
+                <th>customer Type</th>
+                <th>customer level</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if customers %}
+                {% for customer in customers %}
+                <tr>
+                    <td>{{ customer.customer.first_name }} </td> <td>{{ customer.customer.middle_name }} </td> <td> {{ customer.customer.last_name }}</td>
+                    <td>{{ customer.customer.national_Id }}</td>
+                    <td>{{ customer.customer.address.region }}, {{ customer.customer.address.city }}, {{ customer.customer.address.kebele }}</td>
+                    <td>{{ customer.customer.customer_type|capfirst }}</td>
+                    <td> {{ customer.customer.customer_level }} </td>
+  <td>          
+                    {{ customer.status|capfirst }}
+                
+            </td>                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="5" class="no-data">No customers found.</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

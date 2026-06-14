@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Salesman Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+
+    <h2 class="dashboard-title">Customer Requests</h2>
+
+    <table class="requests-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Location</th>
+                <th>BTS Code</th>
+                <th>customer Type</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% if requests %}
+            {% for req in requests %}
+                <tr>
+                    <td>{{ req.customer.first_name }} {{ req.customer.middle_name }} {{ req.customer.last_name }}</td>
+                    <td>{{ req.customer.address.region }}, {{ req.customer.address.city }}, {{ req.customer.address.kebele }}</td>
+                    <td>{% if req.customer.bts %}{{ req.customer.bts.bts_code }}{% else %}N/A{% endif %}</td>
+                    <td>{{ req.customer.customer_type|capfirst }}</td>
+                    <td>
+                        {{ req.status|capfirst }}
+                        {% if req.status == 'approved' %}
+                            - <a href="{% url 'payment_confirmation' req.id %}">Confirm Payment</a>
+                        {% elif req.status == 'paid' %}
+                            - <strong>Payment Completed</strong>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="5">No network requests submitted yet.</td>
+            </tr>
+        {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+.dashboard-container {
+    width: 80%;
+    margin: 40px auto;
+}
+
+.dashboard-title {
+    font-weight: bold;
+    font-size: 2.5rem;
+    text-align: center;
+    color: rgba(14, 110, 94, 0.7);
+    margin-bottom: 25px;
+}
+
+.requests-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #fcfdfc;
+    text-align: center;
+}
+
+.requests-table th {
+    background-color: #059274;
+    color: #fff;
+    padding: 12px 0;
+}
+
+.requests-table td {
+    border-bottom: 1px solid #9bc8f1;
+    padding: 10px 0;
+}
+
+.requests-table tr:hover {
+    background-color: #e6f7f1;
+}
+
+.requests-table a {
+    color: #059274;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.requests-table a:hover {
+    text-decoration: underline;
+}
+</style>
+{% endblock %}

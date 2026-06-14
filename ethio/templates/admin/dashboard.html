@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<style>
+.stats-container {
+    padding: 0;
+    width: 100%;
+    display: flex;
+    gap: 20px; /* space between boxes */
+}
+
+.stats-container li {
+    list-style: none;
+    background: #71a0ce; /* light gray background */
+    padding: 20px 30px;
+    border-radius: 10px; /* rounded corners */
+    border: 1px solid #ddd; /* light border */
+    font-weight: bold;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1); /* subtle shadow */
+    flex: 1; /* make all equal width */
+    text-align: center;
+    font-size: 18px;
+}
+    table{
+        border-collapse: collapse;
+        background-color: rgb(252, 253, 252);
+        width: 100%;
+
+    }
+   
+    th{
+        background-color: rgb(5, 146, 116);
+        height: 50px;
+        color: white;
+    }
+   td{
+        text-align: center;
+        height: 40px;
+        border-bottom: 1px solid rgb(155, 200, 241);
+    }
+    
+h1{
+    color: rgba(4, 82, 65, 0.616);
+}
+</style>
+<div style="text-align: center; margin: 0 auto; width: 70%;">
+
+<h1>total number of file</h1>
+
+<ul class="stats-container">
+    <li>Total Users: {{ user_count }}</li>
+    <li>Total Customers: {{ customer_count }}</li>
+    <li>Total Network Requests: {{ request_count }}</li>
+</ul>
+<h1>name of users</h1>
+<table>
+    <tr>
+        <th>name</th>
+        <th>email</th>
+        <th>role</th>
+    </tr>
+    {% for status in users %}
+    <tr>
+        <td>{{status.username}}</td>
+        <td>{{status.email}}</td>
+        <td>{{status.role}}</td>
+    </tr>
+    {%endfor%}
+</table>
+    
+</div>
+{% endblock %}

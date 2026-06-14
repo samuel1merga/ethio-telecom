@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="form-container">
+<h2>Login to Ethio Telecom Portal</h2>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    
+    <div>
+        <label for="id_username">Username:</label>
+        {{ form.username }}
+    </div>
+
+    <div style="margin-top: 10px;">
+        <label for="id_password">Password:</label>
+        {{ form.password }}
+    </div>
+
+    <button type="submit" style="margin-top: 20px;">Login</button>
+</form>
+
+<p style="margin-top: 10px;">
+    Don't have an account? Contact your administrator.
+</p>
+</div>
+
+{% endblock %}

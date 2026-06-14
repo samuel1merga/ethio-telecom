@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Add Address & BTS{% endblock %}
+
+{% block content %}
+<div class="form-container">
+<h1 style="color: rgba(5, 107, 107, 0.63);">Add Address and BTS</h1>
+
+
+
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Save</button>
+</form>
+</div>
+{% endblock %}
